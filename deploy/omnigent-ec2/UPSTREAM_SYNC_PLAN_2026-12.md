@@ -5,14 +5,15 @@ Runbook for merging `upstream/main` into the airbrx fork and redeploying
 as October, plus one new gate: **run `sync-drop-sweep.sh` before the branch is
 pushed.** October's merge silently dropped fork wiring from shared files and it
 took six deploy-gate failures and six hotfix commits to find it all. Replayed
-against that merge, the sweep flags every one of those drops in one local run.
+against that merge, the sweep reports every drop, both resurrected `host install`
+symbols and the two-head alembic split in one local run.
 
 ## Where we are
 
 | | ref | date | notes |
 |---|---|---|---|
-| Last sync (merge-base) | `f4f81681c` | 2026-10-15 | v0.16.0 |
-| Upstream tip | `3da6a64b2` | 2026-12-01 | v0.24.0 (v0.20 → v0.24 since last sync) |
+| Last sync (merge-base) | `f4f81681c` | 2026-10-15 | between v0.18.0 and v0.19.0 |
+| Upstream tip | `3da6a64b2` | 2026-12-01 | v0.24.0 (v0.19 → v0.24 since last sync) |
 | Our `main` | `a368de97d` | 2026-12-01 | includes the October deploy hotfixes (PR #153) |
 | Deploy branch | `1e48d1881` | 2026-10-15 | same content as `main` |
 | Our alembic head | `0d24f49ad180` | — | October merge revision |
@@ -153,8 +154,23 @@ Keep our fork-only workflows: `deploy-omnigent-airbrx.yml`,
 aws sso login                                       # snapshot + box checks need it
 git fetch upstream origin
 git switch -c sync/upstream-2026-12 origin/main
+TS=$(date -u +%Y%m%d-%H%M)
+aws rds create-db-cluster-snapshot --db-cluster-identifier omnigent-pg \
+  --db-cluster-snapshot-identifier omnigent-pg-pre-sync-2026-12-dryrun-$TS
 ```
-Check where the box's DB URL points (redacted):
+Restore that snapshot to a throwaway cluster for the Phase 3 dry run (a restore
+always creates a new cluster), and delete it after:
+```bash
+aws rds restore-db-cluster-from-snapshot --db-cluster-identifier omnigent-pg-syncdry \
+  --snapshot-identifier omnigent-pg-pre-sync-2026-12-dryrun-$TS --engine aurora-postgresql \
+  --db-subnet-group-name omnigent-pg-subnets --vpc-security-group-ids sg-09785e493a94bd66b \
+  --serverless-v2-scaling-configuration MinCapacity=0.5,MaxCapacity=2
+aws rds create-db-instance --db-instance-identifier omnigent-pg-syncdry-1 \
+  --db-cluster-identifier omnigent-pg-syncdry --db-instance-class db.serverless --engine aurora-postgresql
+```
+Checked 2026-12-01: the box's `DATABASE_URL` goes through the stage gateway
+(`giddy-arrow-sprocket.stage-gateway.airbrx.ai`), so the boot-time migration does
+too. Re-check (redacted):
 ```bash
 aws ssm send-command --instance-ids i-02eb2f52439574844 --document-name AWS-RunShellScript \
   --parameters 'commands=["sudo grep -h ^DATABASE_URL /etc/omnigent/server.env | sed -E \"s#://[^@]*@#://***@#\""]'
@@ -167,7 +183,7 @@ conflicts per section 2.
 
 **Phase 3 — sweep + local verification (before pushing).**
 ```bash
-deploy/omnigent-ec2/sync-drop-sweep.sh origin/main  # must print SWEEP CLEAN
+deploy/omnigent-ec2/sync-drop-sweep.sh origin/main  # must print SWEEP CLEAN (checks alembic too)
 uv lock && .venv/bin/python scripts/dump_openapi.py
 uv run pytest tests/airbrx tests/server/test_launch_env_identity.py \
   tests/server/test_launch_env_every_path.py tests/host/test_agent_secret_env.py \
@@ -178,7 +194,9 @@ uv run pytest tests/airbrx tests/server/routes tests/server/scheduled tests/runt
   tests/host tests/spec tests/server --collect-only -q   # every gate shard collects
 pre-commit run --all-files
 ```
-Dry-run the migration on a snapshot clone (and through the gateway — section 1).
+Dry-run the migration against the `omnigent-pg-syncdry` clone from Phase 0:
+directly with `alembic upgrade head`, and through the gateway with a tenant
+pointed at the clone (section 1). Then delete the clone.
 
 **Phase 4 — PR to `main`.** Push, open the PR, merge when green.
 
@@ -202,5 +220,16 @@ gh run watch --repo airbrx/omnigent "$(gh run list --repo airbrx/omnigent \
 - Connected hosts come back at the new short SHA within a few minutes.
 - Flush the gateway tenant cache; confirm `cache-*` rules return to HIT.
 
-**Rollback:** restore the Phase 5 snapshot, `git reset --hard` the box to
-`1e48d1881`, and re-run `pull-webui.sh webui-1e48d18`.
+**Rollback.** An Aurora restore creates a new cluster; it never rewinds
+`omnigent-pg` in place.
+1. `aws rds restore-db-cluster-from-snapshot` the Phase 5 snapshot to a new
+   cluster with `omnigent-pg`'s settings (subnet group `omnigent-pg-subnets`,
+   `sg-09785e493a94bd66b`, `MinCapacity=0,MaxCapacity=2,SecondsUntilAutoPause=300`),
+   plus a `db.serverless` instance.
+2. Point the stage gateway tenant `Omingent PG test` at the new cluster's
+   endpoint (`update_tenant_config`). The box's `DATABASE_URL` names the gateway,
+   so it needs no change. If the box was moved to a direct Aurora URL, update
+   `/etc/omnigent/server.env` instead.
+3. On the box: `git reset --hard 1e48d1881`, `pull-webui.sh webui-1e48d18`,
+   `systemctl restart omnigent-server`.
+4. Keep the migrated `omnigent-pg` until the rollback is confirmed, then delete it.

@@ -1,7 +1,5 @@
-# Fork wiring that lives inside upstream-shared files.
-# One entry per line: <literal symbol>|<path>. sync-drop-sweep.sh fails when a
-# symbol's count in the working tree falls below its count at the pre-merge ref.
-# Add a line whenever a fork feature hooks into a shared file.
+# <literal>|<path>: fork-only text whose count must not drop. !<literal>|<path>: must stay absent.
+# Use text upstream doesn't have; the sweep fails any symbol upstream has as often as we do.
 
 # Airbrx agents, gateway/Superset proxies, avatars, admin (server/app.py)
 create_iris_router|omnigent/server/app.py
@@ -43,7 +41,9 @@ caller_can_reach_host|omnigent/stores/host_store.py
 workroot_jail|omnigent/stores/host_store.py
 VISIBILITY_SHARED|omnigent/stores/host_store.py
 list_visible_hosts|omnigent/stores/host_store.py
-enable_user_host_service|omnigent/host/service.py
+workroot: str | None = None|omnigent/host/service.py
+auto_upgrade: bool|omnigent/host/service.py
+"--shared"|omnigent/host/service.py
 
 # OIDC admin claim
 sync_admin_claim|omnigent/server/routes/auth.py
@@ -54,9 +54,10 @@ declared_env_expansion|omnigent/spec/__init__.py
 ENV_EXPANSION_RUNNER|omnigent/spec/parser.py
 env_expansion|omnigent/spec/types.py
 
-# claude-native /clear + relaunch fixes
+# claude-native /clear + relaunch fixes (upstream still has the old bridge-id override)
 removeprefix("conv_")|omnigent/inner/claude_native_executor.py
-_claude_native_bridge_id_with_optional_labels|omnigent/runner/native/orchestration.py
+honour the existing bridge_id label|omnigent/runner/native/orchestration.py
+!cleared_bridge_id|omnigent/runner/native/orchestration.py
 
 # Packaging the deploy depends on
 iris = []|pyproject.toml
@@ -64,3 +65,9 @@ omnigent.airbrx.iris|pyproject.toml
 omnigent.airbrx.workspace|pyproject.toml
 omnigent.airbrx.eva|pyproject.toml
 omnigent.airbrx.tally|pyproject.toml
+
+# Removed from the fork; must not come back
+!HostServiceConfig|omnigent/
+!def install_service|omnigent/
+!def uninstall_service|omnigent/
+!@host.command("install")|omnigent/
