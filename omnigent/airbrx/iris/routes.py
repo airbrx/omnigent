@@ -177,7 +177,8 @@ def missed_collect_at(items: list[dict]) -> float | None:
     Accounts ranking use).
     """
     marker = next((i for i in reversed(items) if _user_text(i) is not None), None)
-    if marker is None or not _user_text(marker).startswith(REFRESH_FIRST_SENTENCE):
+    marker_text = _user_text(marker) if marker is not None else None
+    if marker is None or marker_text is None or not marker_text.startswith(REFRESH_FIRST_SENTENCE):
         return None
     at = marker.get("created_at", 0)
     for tool, _, created_at, arguments, called_at in report_calls(items):

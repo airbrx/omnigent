@@ -30,7 +30,7 @@ import re
 import shutil
 import tempfile
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -82,7 +82,7 @@ def valid_file_id(file_id: object) -> bool:
 
 def iso_week(epoch_seconds: float) -> str:
     """`2026-W38` for a capture's UTC day. Never the report's own period (QA N2)."""
-    year, week, _ = datetime.fromtimestamp(epoch_seconds, timezone.utc).isocalendar()
+    year, week, _ = datetime.fromtimestamp(epoch_seconds, UTC).isocalendar()
     return f"{year:04d}-W{week:02d}"
 
 

@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 
 from omnigent.airbrx.iris.runtime import TOOLS
 
@@ -208,8 +208,10 @@ def reads_current_period(arguments: dict | None, called_at: float) -> bool:
     if start is None and end is None:
         return True
     try:
+        if not isinstance(start, str) or not isinstance(end, str):
+            raise TypeError("start_date and end_date must both be ISO date strings")
         window = (date.fromisoformat(start), date.fromisoformat(end))
     except (TypeError, ValueError):
         return False
-    day = datetime.fromtimestamp(called_at, timezone.utc).date()
+    day = datetime.fromtimestamp(called_at, UTC).date()
     return window == (day - timedelta(days=_CURRENT_PERIOD_DAYS), day)

@@ -9,8 +9,9 @@ Shared by Otto agents that drive a PR (Resolve calls this Step 4.3). Keep
 agent-specific branch, publication and handoff rules in the calling agent.
 
 **Handoff contract.** An agent adopting this loop must emit a handoff that
-`review_cycle.py check --handoff` can validate: `outcome: "fixed"`, an explicit
-`remaining_work: []`, and `review_cycle` with the snapshot's `head_sha` and
+`review_cycle.py check --handoff` can validate: its success outcome (Resolve:
+`"fixed"`; feature agent: `"implemented"`), an explicit `remaining_work: []`,
+and `review_cycle` with the snapshot's `head_sha` and
 `fingerprint` plus one `dispositions` record per feedback `key`, each with a
 `status` of `addressed`, `invalid` or `not_needed` and a non-empty `reason`.
 
@@ -29,7 +30,7 @@ coverage, never a clean result. In CI's checked-publication mode, record these
 as `review_failures` with the run URL, head and reason, or retain the host's
 request-failure receipt. They are warnings and do not require code changes.
 Continue checking product CI and dispositioning every real finding. CI's helper
-validates those conditions before allowing `fixed` with a review warning. Do not fall back to bot-authored slash comments.
+validates those conditions before allowing success (Resolve: `fixed`) with a review warning. Do not fall back to bot-authored slash comments.
 
 #### Collect complete, current-head feedback
 
@@ -99,7 +100,9 @@ change against the requested outcome and the main scope rules. For each finding:
 
 - **Address it** when needed for a complete fix, regardless of severity. Fix the
   root cause, add focused regression coverage where useful, and run the affected
-  checks. Push using the current mode's branch authority. An unpushable fork can
+  checks. Rebuild the affected code rather than patching on top of it: rewrite it
+  as you would have written it knowing the finding, and remove guards, special
+  cases, or tests from earlier rounds that the rewrite makes unnecessary. Push using the current mode's branch authority. An unpushable fork can
   use the takeover procedure only in modes that permit it; review-remediation
   must preserve its fixed target.
 - **Record `invalid` or `not_needed`** only with a specific, evidenced reason:
@@ -128,17 +131,22 @@ proof and dispositions cannot establish readiness for a new head. A fork takeove
 starts the same loop on the replacement PR.
 
 Continue fix → test → push → both reviews → triage until no actionable findings
-remain. Follow the workflow-provided review budget when present; otherwise there is no fixed review-round cap. Repeated invalid findings can be
+remain. Follow the workflow-provided review budget when present; otherwise run at
+most three review rounds, where one round is one head reviewed by both. If
+blocking findings remain after round three, stop editing, reassess whether to
+keep, simplify, or replace the approach, and report the agent's partial outcome
+with that recommendation. Repeated invalid findings can be
 justified against current code; they do not require meaningless edits to appease
 a reviewer. For ambiguous design intent, use the agent's investigation procedure
 (Resolve: `resolve-investigate`) to prepare a
 supported recommendation on the PR and complete independent work. A remaining
-design choice belongs in `remaining_work` with `partially_fixed`, not an
+design choice belongs in `remaining_work` with the agent's partial outcome
+(Resolve: `partially_fixed`), not an
 interactive question. Concrete blockers and an actual execution deadline still
 permit an early handoff. Preserve the head, review run links, findings,
 dispositions, and next actions; never call an incomplete state ready or clean.
 
-Before `fixed`, approval, or a ready-for-maintainer handoff, write the complete
+Before claiming success (Resolve: `fixed`), approval, or a ready-for-maintainer handoff, write the complete
 handoff to a local JSON file and run the live gate:
 
 ```bash

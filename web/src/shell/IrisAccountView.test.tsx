@@ -60,7 +60,14 @@ function rowFor(text: string) {
 
 it("ranks first, in the server's order, then quarantines with a reason — never a blank or a zero", () => {
   render(
-    <IrisAccountView tenants={TENANTS} account={ACCOUNT} accountError="" busy={false} openLabel="Open workspace" onOpen={vi.fn()} />,
+    <IrisAccountView
+      tenants={TENANTS}
+      account={ACCOUNT}
+      accountError=""
+      busy={false}
+      openLabel="Open workspace"
+      onOpen={vi.fn()}
+    />,
   );
   const rows = screen.getAllByRole("row").slice(1); // drop the header
   expect(rows.map((r) => r.getAttribute("data-tenant"))).toEqual(TENANTS.map((t) => t.tenant_id));
@@ -87,7 +94,14 @@ it("ranks first, in the server's order, then quarantines with a reason — never
 it("drills in per row through the callback, with the row's own tenant id", () => {
   const onOpen = vi.fn();
   render(
-    <IrisAccountView tenants={TENANTS} account={ACCOUNT} accountError="" busy={false} openLabel="Open workspace" onOpen={onOpen} />,
+    <IrisAccountView
+      tenants={TENANTS}
+      account={ACCOUNT}
+      accountError=""
+      busy={false}
+      openLabel="Open workspace"
+      onOpen={onOpen}
+    />,
   );
   fireEvent.click(within(rowFor("Cold")).getByRole("button", { name: /^Open workspace/ }));
   expect(onOpen).toHaveBeenCalledWith(TENANTS[1].tenant_id);
@@ -96,18 +110,39 @@ it("drills in per row through the callback, with the row's own tenant id", () =>
 
 it("disables every drill-in while one is in flight", () => {
   render(
-    <IrisAccountView tenants={TENANTS} account={ACCOUNT} accountError="" busy={true} openLabel="Open workspace" onOpen={vi.fn()} />,
+    <IrisAccountView
+      tenants={TENANTS}
+      account={ACCOUNT}
+      accountError=""
+      busy={true}
+      openLabel="Open workspace"
+      onOpen={vi.fn()}
+    />,
   );
-  for (const button of screen.getAllByRole("button", { name: /^Open workspace/ })) expect(button).toBeDisabled();
+  for (const button of screen.getAllByRole("button", { name: /^Open workspace/ }))
+    expect(button).toBeDisabled();
 });
 
 it("lets nothing from a report body reach the DOM, even if the server sent it", () => {
   const leaky = {
     ...ACCOUNT,
-    ranked: [{ ...ACCOUNT.ranked[0], findings: [{ explanation: "LEAKED FINDING" }], evidence: [{ data: "select secret" }] }],
+    ranked: [
+      {
+        ...ACCOUNT.ranked[0],
+        findings: [{ explanation: "LEAKED FINDING" }],
+        evidence: [{ data: "select secret" }],
+      },
+    ],
   } as unknown as IrisAccount;
   render(
-    <IrisAccountView tenants={TENANTS} account={leaky} accountError="" busy={false} openLabel="Open workspace" onOpen={vi.fn()} />,
+    <IrisAccountView
+      tenants={TENANTS}
+      account={leaky}
+      accountError=""
+      busy={false}
+      openLabel="Open workspace"
+      onOpen={vi.fn()}
+    />,
   );
   expect(document.body.textContent).not.toContain("LEAKED FINDING");
   expect(document.body.textContent).not.toContain("select secret");
@@ -135,18 +170,44 @@ it("shows a quarantined row's detail when there is one", () => {
     ...ACCOUNT,
     ranked: [],
     quarantined: [
-      { tenant_id: TENANTS[0].tenant_id, name: "Hot", reason: "metrics_disagree", detail: "more hits than requests", captured_at: 1 },
-      { tenant_id: TENANTS[1].tenant_id, name: "Cold", reason: "tenant_mismatch", detail: "the newest capture found for this tenant names a different tenant; it was discarded" },
-      { tenant_id: TENANTS[2].tenant_id, name: null, reason: "unreadable_config", detail: "the newest report could not be read (HTTP 502)" },
+      {
+        tenant_id: TENANTS[0].tenant_id,
+        name: "Hot",
+        reason: "metrics_disagree",
+        detail: "more hits than requests",
+        captured_at: 1,
+      },
+      {
+        tenant_id: TENANTS[1].tenant_id,
+        name: "Cold",
+        reason: "tenant_mismatch",
+        detail:
+          "the newest capture found for this tenant names a different tenant; it was discarded",
+      },
+      {
+        tenant_id: TENANTS[2].tenant_id,
+        name: null,
+        reason: "unreadable_config",
+        detail: "the newest report could not be read (HTTP 502)",
+      },
     ],
   };
   render(
-    <IrisAccountView tenants={TENANTS} account={account} accountError="" busy={false} openLabel="Start chat" onOpen={vi.fn()} />,
+    <IrisAccountView
+      tenants={TENANTS}
+      account={account}
+      accountError=""
+      busy={false}
+      openLabel="Start chat"
+      onOpen={vi.fn()}
+    />,
   );
   expect(rowFor("Hot")).toHaveTextContent("Metrics disagree: more hits than requests");
   expect(rowFor("Hot")).toHaveTextContent(/\d{4,} d ago/);
   expect(rowFor("Cold")).toHaveTextContent("Capture names another tenant");
-  expect(rowFor("cccccccc")).toHaveTextContent("Could not be read: the newest report could not be read (HTTP 502)");
+  expect(rowFor("cccccccc")).toHaveTextContent(
+    "Could not be read: the newest report could not be read (HTTP 502)",
+  );
   expect(screen.getAllByRole("button", { name: /^Start chat/ })).toHaveLength(3);
 });
 
@@ -172,20 +233,39 @@ it("says Ranking… while the account is still loading, and keeps drill-in enabl
 
 it("gives each drill-in button and the table an accessible name naming the tenant", () => {
   render(
-    <IrisAccountView tenants={TENANTS} account={ACCOUNT} accountError="" busy={false} openLabel="Open workspace" onOpen={vi.fn()} />,
+    <IrisAccountView
+      tenants={TENANTS}
+      account={ACCOUNT}
+      accountError=""
+      busy={false}
+      openLabel="Open workspace"
+      onOpen={vi.fn()}
+    />,
   );
   expect(screen.getByRole("table", { name: "Tenants in this account" })).toBeInTheDocument();
-  expect(within(rowFor("Hot")).getByRole("button", { name: "Open workspace: Hot" })).toBeInTheDocument();
   expect(
-    within(rowFor("cccccccc")).getByRole("button", { name: `Open workspace: ${TENANTS[2].tenant_id}` }),
+    within(rowFor("Hot")).getByRole("button", { name: "Open workspace: Hot" }),
+  ).toBeInTheDocument();
+  expect(
+    within(rowFor("cccccccc")).getByRole("button", {
+      name: `Open workspace: ${TENANTS[2].tenant_id}`,
+    }),
   ).toBeInTheDocument();
 });
 
 it("orders by the account, then appends any tenant the account did not mention", () => {
   const rows = orderedRows(TENANTS, { ...ACCOUNT, quarantined: [ACCOUNT.quarantined[0]] });
-  expect(rows.map((r) => r.tenant_id)).toEqual([TENANTS[0].tenant_id, TENANTS[1].tenant_id, TENANTS[2].tenant_id]);
+  expect(rows.map((r) => r.tenant_id)).toEqual([
+    TENANTS[0].tenant_id,
+    TENANTS[1].tenant_id,
+    TENANTS[2].tenant_id,
+  ]);
   expect(rows[2].status).toBe("missing");
-  expect(orderedRows(TENANTS, null).map((r) => r.status)).toEqual(["missing", "missing", "missing"]);
+  expect(orderedRows(TENANTS, null).map((r) => r.status)).toEqual([
+    "missing",
+    "missing",
+    "missing",
+  ]);
 });
 
 it("formats ages and rates the way the rows expect", () => {
@@ -207,7 +287,14 @@ it("shows a short tenant id whole beside its name, and only truncates a UUID", (
     { tenant_id: "00000000-0000-4000-8000-000000000001", name: "Live", fixture: false },
   ];
   render(
-    <IrisAccountView tenants={tenants} account={null} accountError="" busy={false} openLabel="Open workspace" onOpen={() => {}} />,
+    <IrisAccountView
+      tenants={tenants}
+      account={null}
+      accountError=""
+      busy={false}
+      openLabel="Open workspace"
+      onOpen={() => {}}
+    />,
   );
   expect(rowFor("Fixture")).toHaveTextContent("fixture-iris ·");
   expect(rowFor("Fixture")).not.toHaveTextContent("fixture- ·");
@@ -217,9 +304,18 @@ it("shows a short tenant id whole beside its name, and only truncates a UUID", (
 it("will not offer a tenant whose execution host is not connected", () => {
   // Production Iris was bound only to a Mac mini that had gone to sleep. Every
   // tenant looked openable and every session creation failed with a 400.
-  const offline = TENANTS.map((t, i) => (i === 0 ? { ...t, host_online: false } : { ...t, host_online: true }));
+  const offline = TENANTS.map((t, i) =>
+    i === 0 ? { ...t, host_online: false } : { ...t, host_online: true },
+  );
   render(
-    <IrisAccountView tenants={offline} account={ACCOUNT} accountError="" busy={false} openLabel="Open workspace" onOpen={vi.fn()} />,
+    <IrisAccountView
+      tenants={offline}
+      account={ACCOUNT}
+      accountError=""
+      busy={false}
+      openLabel="Open workspace"
+      onOpen={vi.fn()}
+    />,
   );
   const down = rowFor("Hot");
   expect(down).toHaveTextContent("host offline");
@@ -240,8 +336,16 @@ it("treats unknown host liveness as openable, not as an outage", () => {
     { ...TENANTS[2], host_online: undefined },
   ];
   render(
-    <IrisAccountView tenants={unknown} account={ACCOUNT} accountError="" busy={false} openLabel="Open workspace" onOpen={vi.fn()} />,
+    <IrisAccountView
+      tenants={unknown}
+      account={ACCOUNT}
+      accountError=""
+      busy={false}
+      openLabel="Open workspace"
+      onOpen={vi.fn()}
+    />,
   );
-  for (const button of screen.getAllByRole("button", { name: /^Open workspace/ })) expect(button).not.toBeDisabled();
+  for (const button of screen.getAllByRole("button", { name: /^Open workspace/ }))
+    expect(button).not.toBeDisabled();
   expect(screen.queryByText(/host offline/)).toBeNull();
 });

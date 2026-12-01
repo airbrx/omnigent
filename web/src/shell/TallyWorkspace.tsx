@@ -168,13 +168,13 @@ export function TallyWorkspace() {
     return (
       <>
         {/* AppShell lays its ChatHeader over <main>: absolute, top-0, z-30,
-            transparent, h-14 (md:h-12). Over a framed page it takes every
+            transparent, h-[76px] (md:h-12). Over a framed page it takes every
             click in that band, which is where Tally's tab bar and Refresh sit.
             The frame starts below it instead, as Eva's and Iris's do. */}
         <div
           aria-hidden="true"
           data-tally-header-clearance=""
-          className="h-14 shrink-0 bg-[#F0EFED] md:h-12 dark:bg-[#121212]"
+          className="h-[76px] shrink-0 bg-[#F0EFED] md:h-12 dark:bg-[#121212]"
         />
         {sessionHostOnline === false && (
           <NotConnectedBanner onRetry={() => setFrameKey((k) => k + 1)} />
@@ -202,7 +202,7 @@ export function TallyWorkspace() {
         <div
           aria-hidden="true"
           data-tally-header-clearance=""
-          className="h-14 shrink-0 bg-[#F0EFED] md:h-12 dark:bg-[#121212]"
+          className="h-[76px] shrink-0 bg-[#F0EFED] md:h-12 dark:bg-[#121212]"
         />
         <NotConnectedBanner onRetry={retry} busy={hosts.isFetching} />
         <PortalTabs />
