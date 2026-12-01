@@ -1,0 +1,73 @@
+# <literal>|<path>: fork-only text whose count must not drop. !<literal>|<path>: must stay absent.
+# Use text upstream doesn't have; the sweep fails any symbol upstream has as often as we do.
+
+# Airbrx agents, gateway/Superset proxies, avatars, admin (server/app.py)
+create_iris_router|omnigent/server/app.py
+create_eva_router|omnigent/server/app.py
+create_eva_app_router|omnigent/server/app.py
+create_tally_router|omnigent/server/app.py
+create_gateway_app_router|omnigent/server/app.py
+create_superset_app_router|omnigent/server/app.py
+create_agent_avatars_router|omnigent/server/app.py
+create_admin_router|omnigent/server/app.py
+HostWakeTarget|omnigent/server/app.py
+
+# Agent registration at server start + host runtime flags (cli.py)
+AgentAvatarStore|omnigent/cli.py
+iris_bindings|omnigent/cli.py
+eva_bindings|omnigent/cli.py
+tally_bindings|omnigent/cli.py
+expand_env=False|omnigent/cli.py
+_host_runtime_options|omnigent/cli.py
+
+# Host secret references + launch environment
+agent_secret_env|omnigent/host/frames.py
+_optional_env_map|omnigent/host/frames.py
+HOST_SECRET_REFS_ENV_VAR|omnigent/host/connect.py
+resolve_agent_secret_env|omnigent/host/connect.py
+launch_env_fields|omnigent/server/routes/_host_launch.py
+launch_env_fields|omnigent/server/routes/hosts.py
+launch_env_fields|omnigent/server/routes/sessions/routes_core.py
+launch_env_fields|omnigent/server/routes/_sessions/helpers.py
+_host_is_shared|omnigent/server/routes/_sessions/helpers.py
+
+# Host metadata reported on connect
+_host_os_string|omnigent/host/connect.py
+login_token_expires_at|omnigent/host/connect.py
+
+# Shared / always-on hosts
+_enforce_workroot|omnigent/server/routes/hosts.py
+caller_can_reach_host|omnigent/stores/host_store.py
+workroot_jail|omnigent/stores/host_store.py
+VISIBILITY_SHARED|omnigent/stores/host_store.py
+list_visible_hosts|omnigent/stores/host_store.py
+workroot: str | None = None|omnigent/host/service.py
+auto_upgrade: bool|omnigent/host/service.py
+"--shared"|omnigent/host/service.py
+
+# OIDC admin claim
+sync_admin_claim|omnigent/server/routes/auth.py
+promote_if_listed|omnigent/server/admin_list.py
+
+# Runner-side env expansion for agent bundles
+declared_env_expansion|omnigent/spec/__init__.py
+ENV_EXPANSION_RUNNER|omnigent/spec/parser.py
+env_expansion|omnigent/spec/types.py
+
+# claude-native /clear + relaunch fixes (upstream still has the old bridge-id override)
+removeprefix("conv_")|omnigent/inner/claude_native_executor.py
+honour the existing bridge_id label|omnigent/runner/native/orchestration.py
+!cleared_bridge_id|omnigent/runner/native/orchestration.py
+
+# Packaging the deploy depends on
+iris = []|pyproject.toml
+omnigent.airbrx.iris|pyproject.toml
+omnigent.airbrx.workspace|pyproject.toml
+omnigent.airbrx.eva|pyproject.toml
+omnigent.airbrx.tally|pyproject.toml
+
+# Removed from the fork; must not come back
+!HostServiceConfig|omnigent/
+!def install_service|omnigent/
+!def uninstall_service|omnigent/
+!@host.command("install")|omnigent/
