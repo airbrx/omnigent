@@ -30,7 +30,7 @@ import argparse
 import hashlib
 import json
 import shutil
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -66,11 +66,11 @@ def eid(label: str) -> str:
 
 
 def day_of(epoch: float) -> date:
-    return datetime.fromtimestamp(epoch, timezone.utc).date()
+    return datetime.fromtimestamp(epoch, UTC).date()
 
 
 def iso(epoch: float) -> str:
-    return datetime.fromtimestamp(epoch, timezone.utc).isoformat()
+    return datetime.fromtimestamp(epoch, UTC).isoformat()
 
 
 # --- Reports -------------------------------------------------------------------------

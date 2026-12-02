@@ -65,9 +65,7 @@
           "findings": [
             {
               "confidence": "low",
-              "evidence_ids": [
-                "8f36e4b42d05c84a91e3fda6655e49dc"
-              ],
+              "evidence_ids": ["8f36e4b42d05c84a91e3fda6655e49dc"],
               "explanation": "Whether report-cache results carry per-user data is unknown.",
               "id": "unknown_sensitivity:report-cache",
               "kind": "unknown_sensitivity",
@@ -241,9 +239,7 @@
           "findings": [
             {
               "confidence": "medium",
-              "evidence_ids": [
-                "9be34f3e549c5324c9dbb9da9e9f4a38"
-              ],
+              "evidence_ids": ["9be34f3e549c5324c9dbb9da9e9f4a38"],
               "explanation": "The same four queries miss the report-cache rule repeatedly.",
               "id": "b2e412d51e115000e7140ddd1471682c",
               "kind": "repeat_miss",
@@ -289,10 +285,7 @@
             "requested_days": 7,
             "requests": 700,
             "start_date": "2026-09-19",
-            "unknowns": [
-              "executions",
-              "warehouse_time_ms"
-            ],
+            "unknowns": ["executions", "warehouse_time_ms"],
             "warehouse_time_ms": null
           },
           "mode": "synthetic fixture",
@@ -350,9 +343,7 @@
           "findings": [
             {
               "confidence": "low",
-              "evidence_ids": [
-                "8f36e4b42d05c84a91e3fda6655e49dc"
-              ],
+              "evidence_ids": ["8f36e4b42d05c84a91e3fda6655e49dc"],
               "explanation": "Whether report-cache results carry per-user data is unknown.",
               "id": "unknown_sensitivity:report-cache",
               "kind": "unknown_sensitivity",
@@ -526,9 +517,7 @@
           "findings": [
             {
               "confidence": "medium",
-              "evidence_ids": [
-                "9be34f3e549c5324c9dbb9da9e9f4a38"
-              ],
+              "evidence_ids": ["9be34f3e549c5324c9dbb9da9e9f4a38"],
               "explanation": "The same four queries miss the report-cache rule repeatedly.",
               "id": "b2e412d51e115000e7140ddd1471682c",
               "kind": "repeat_miss",
@@ -574,10 +563,7 @@
             "requested_days": 7,
             "requests": 700,
             "start_date": "2026-09-19",
-            "unknowns": [
-              "executions",
-              "warehouse_time_ms"
-            ],
+            "unknowns": ["executions", "warehouse_time_ms"],
             "warehouse_time_ms": null
           },
           "mode": "synthetic fixture",
@@ -709,9 +695,7 @@
           "findings": [
             {
               "confidence": "low",
-              "evidence_ids": [
-                "8f36e4b42d05c84a91e3fda6655e49dc"
-              ],
+              "evidence_ids": ["8f36e4b42d05c84a91e3fda6655e49dc"],
               "explanation": "Whether report-cache results carry per-user data is unknown.",
               "id": "unknown_sensitivity:report-cache",
               "kind": "unknown_sensitivity",
@@ -771,10 +755,7 @@
             "requested_days": 7,
             "requests": 700,
             "start_date": "2026-09-19",
-            "unknowns": [
-              "executions",
-              "warehouse_time_ms"
-            ],
+            "unknowns": ["executions", "warehouse_time_ms"],
             "warehouse_time_ms": null
           },
           "evidence": [
@@ -1029,10 +1010,7 @@
             "requested_days": 7,
             "requests": 700,
             "start_date": "2026-09-12",
-            "unknowns": [
-              "executions",
-              "warehouse_time_ms"
-            ],
+            "unknowns": ["executions", "warehouse_time_ms"],
             "warehouse_time_ms": null
           },
           "runId": "29ba6947875fa4dbc743bf54cd2ee163",
@@ -1187,9 +1165,7 @@
           "findings": [
             {
               "confidence": "medium",
-              "evidence_ids": [
-                "9be34f3e549c5324c9dbb9da9e9f4a38"
-              ],
+              "evidence_ids": ["9be34f3e549c5324c9dbb9da9e9f4a38"],
               "explanation": "The same four queries miss the report-cache rule repeatedly.",
               "id": "b2e412d51e115000e7140ddd1471682c",
               "kind": "repeat_miss",
@@ -1235,10 +1211,7 @@
             "requested_days": 7,
             "requests": 700,
             "start_date": "2026-09-19",
-            "unknowns": [
-              "executions",
-              "warehouse_time_ms"
-            ],
+            "unknowns": ["executions", "warehouse_time_ms"],
             "warehouse_time_ms": null
           },
           "mode": "synthetic fixture",
@@ -1379,9 +1352,7 @@
           "findings": [
             {
               "confidence": "low",
-              "evidence_ids": [
-                "8f36e4b42d05c84a91e3fda6655e49dc"
-              ],
+              "evidence_ids": ["8f36e4b42d05c84a91e3fda6655e49dc"],
               "explanation": "Whether report-cache results carry per-user data is unknown.",
               "id": "unknown_sensitivity:report-cache",
               "kind": "unknown_sensitivity",
@@ -1441,10 +1412,7 @@
             "requested_days": 7,
             "requests": 700,
             "start_date": "2026-09-19",
-            "unknowns": [
-              "executions",
-              "warehouse_time_ms"
-            ],
+            "unknowns": ["executions", "warehouse_time_ms"],
             "warehouse_time_ms": null
           },
           "evidence": [
@@ -1699,10 +1667,7 @@
             "requested_days": 7,
             "requests": 700,
             "start_date": "2026-09-12",
-            "unknowns": [
-              "executions",
-              "warehouse_time_ms"
-            ],
+            "unknowns": ["executions", "warehouse_time_ms"],
             "warehouse_time_ms": null
           },
           "runId": "29ba6947875fa4dbc743bf54cd2ee163",
@@ -1857,9 +1822,7 @@
           "findings": [
             {
               "confidence": "medium",
-              "evidence_ids": [
-                "9be34f3e549c5324c9dbb9da9e9f4a38"
-              ],
+              "evidence_ids": ["9be34f3e549c5324c9dbb9da9e9f4a38"],
               "explanation": "The same four queries miss the report-cache rule repeatedly.",
               "id": "b2e412d51e115000e7140ddd1471682c",
               "kind": "repeat_miss",
@@ -1905,10 +1868,7 @@
             "requested_days": 7,
             "requests": 700,
             "start_date": "2026-09-19",
-            "unknowns": [
-              "executions",
-              "warehouse_time_ms"
-            ],
+            "unknowns": ["executions", "warehouse_time_ms"],
             "warehouse_time_ms": null
           },
           "mode": "synthetic fixture",
@@ -2057,9 +2017,7 @@
           "findings": [
             {
               "confidence": "low",
-              "evidence_ids": [
-                "8f36e4b42d05c84a91e3fda6655e49dc"
-              ],
+              "evidence_ids": ["8f36e4b42d05c84a91e3fda6655e49dc"],
               "explanation": "Whether report-cache results carry per-user data is unknown.",
               "id": "unknown_sensitivity:report-cache",
               "kind": "unknown_sensitivity",
@@ -2233,9 +2191,7 @@
           "findings": [
             {
               "confidence": "medium",
-              "evidence_ids": [
-                "9be34f3e549c5324c9dbb9da9e9f4a38"
-              ],
+              "evidence_ids": ["9be34f3e549c5324c9dbb9da9e9f4a38"],
               "explanation": "The same four queries miss the report-cache rule repeatedly.",
               "id": "b2e412d51e115000e7140ddd1471682c",
               "kind": "repeat_miss",
@@ -2281,10 +2237,7 @@
             "requested_days": 7,
             "requests": 700,
             "start_date": "2026-09-19",
-            "unknowns": [
-              "executions",
-              "warehouse_time_ms"
-            ],
+            "unknowns": ["executions", "warehouse_time_ms"],
             "warehouse_time_ms": null
           },
           "mode": "synthetic fixture",
@@ -2352,9 +2305,7 @@
           "findings": [
             {
               "confidence": "low",
-              "evidence_ids": [
-                "8f36e4b42d05c84a91e3fda6655e49dc"
-              ],
+              "evidence_ids": ["8f36e4b42d05c84a91e3fda6655e49dc"],
               "explanation": "Whether report-cache results carry per-user data is unknown.",
               "id": "unknown_sensitivity:report-cache",
               "kind": "unknown_sensitivity",
@@ -2528,9 +2479,7 @@
           "findings": [
             {
               "confidence": "medium",
-              "evidence_ids": [
-                "9be34f3e549c5324c9dbb9da9e9f4a38"
-              ],
+              "evidence_ids": ["9be34f3e549c5324c9dbb9da9e9f4a38"],
               "explanation": "The same four queries miss the report-cache rule repeatedly.",
               "id": "b2e412d51e115000e7140ddd1471682c",
               "kind": "repeat_miss",
@@ -2576,10 +2525,7 @@
             "requested_days": 7,
             "requests": 700,
             "start_date": "2026-09-19",
-            "unknowns": [
-              "executions",
-              "warehouse_time_ms"
-            ],
+            "unknowns": ["executions", "warehouse_time_ms"],
             "warehouse_time_ms": null
           },
           "mode": "synthetic fixture",
@@ -2637,9 +2583,7 @@
           "findings": [
             {
               "confidence": "low",
-              "evidence_ids": [
-                "8f36e4b42d05c84a91e3fda6655e49dc"
-              ],
+              "evidence_ids": ["8f36e4b42d05c84a91e3fda6655e49dc"],
               "explanation": "Whether report-cache results carry per-user data is unknown.",
               "id": "unknown_sensitivity:report-cache",
               "kind": "unknown_sensitivity",
@@ -2813,9 +2757,7 @@
           "findings": [
             {
               "confidence": "medium",
-              "evidence_ids": [
-                "9be34f3e549c5324c9dbb9da9e9f4a38"
-              ],
+              "evidence_ids": ["9be34f3e549c5324c9dbb9da9e9f4a38"],
               "explanation": "The same four queries miss the report-cache rule repeatedly.",
               "id": "b2e412d51e115000e7140ddd1471682c",
               "kind": "repeat_miss",
@@ -2861,10 +2803,7 @@
             "requested_days": 7,
             "requests": 700,
             "start_date": "2026-09-19",
-            "unknowns": [
-              "executions",
-              "warehouse_time_ms"
-            ],
+            "unknowns": ["executions", "warehouse_time_ms"],
             "warehouse_time_ms": null
           },
           "mode": "synthetic fixture",

@@ -729,7 +729,7 @@ describe("the iris.openTenant handoff from the framed workspace", () => {
 // ---------------------------------------------------------------------------
 
 it("keeps the frame below the shell header, so the header cannot take the tab bar's clicks (QA B1)", () => {
-  // AppShell lays ChatHeader over <main> (absolute, top-0, z-30, h-14 / md:h-12,
+  // AppShell lays ChatHeader over <main> (absolute, top-0, z-30, h-[76px] / md:h-12,
   // transparent). The v2 tab bar sits at the top of the frame, so without this
   // clearance every click on a tab landed on the header.
   routing.params = { sessionId: "owned-session" };
@@ -740,7 +740,7 @@ it("keeps the frame below the shell header, so the header cannot take the tab ba
   expect(clearance).not.toBeNull();
   expect(clearance).toHaveAttribute("aria-hidden", "true");
   // Same heights as ChatHeader's bar (pinned in ChatHeader.test.tsx).
-  expect(clearance).toHaveClass("h-14", "md:h-12", "shrink-0");
+  expect(clearance).toHaveClass("h-[76px]", "md:h-12", "shrink-0");
   expect(clearance!.compareDocumentPosition(frame) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 });
 

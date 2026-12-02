@@ -3,41 +3,65 @@
 from __future__ import annotations
 
 import argparse
+import time
 
 import click
 
 from omnigent.host import HOST_FATAL_EXIT_CODE
 
+# How often a service host waiting behind another daemon checks whether it still runs.
+_STANDBY_POLL_S = 60.0
 
-def main() -> int:
-    """Run the foreground host command and normalize permanent failures."""
-    parser = argparse.ArgumentParser(description="Omnigent host service")
-    mode = parser.add_mutually_exclusive_group(required=True)
-    mode.add_argument("--server", help="Remote Omnigent server URL.")
-    mode.add_argument("--local", action="store_true", help="Run a local Omnigent server.")
-    # airbrx: the supervised invocation must be able to express the same
-    # runtime as a hand-run `omnigent host` — otherwise a shared/always-on or
-    # self-upgrading host cannot be installed as a service at all.
-    parser.add_argument(
-        "--auto-upgrade", action="store_true", help="Keep the host in sync with the server build."
-    )
-    parser.add_argument(
-        "--shared", action="store_true", help="Open this host to any authenticated user."
-    )
-    parser.add_argument("--workroot", default=None, help="Jail dir for a shared host's guests.")
-    args = parser.parse_args()
 
+def _wait_while_workspace_is_served(server: str) -> None:
+    """Wait while another live daemon already serves *server*'s workspace.
+
+    The host would be refused and exit, and the service manager would restart
+    it every few seconds. Waiting keeps the other daemon as the only one and
+    lets this service take over once it stops, up to a minute later.
+
+    :param server: Remote Omnigent server URL, e.g.
+        ``"https://example.databricks.com/omnigent"``.
+    """
+    from omnigent.cli import _resolve_host_server, _same_workspace_daemon
+
+    resolved = _resolve_host_server(server)
+    announced = False
+    while (sibling := _same_workspace_daemon(resolved)) is not None:
+        if not announced:
+            click.echo(
+                f"Host daemon pid {sibling.pid} already serves this workspace through "
+                f"{sibling.target}; waiting until it stops.",
+                err=True,
+            )
+            announced = True
+        time.sleep(_STANDBY_POLL_S)
+
+
+def run(
+    server: str, *, auto_upgrade: bool = False, shared: bool = False, workroot: str | None = None
+) -> int:
+    """Run the foreground host command and normalize permanent failures.
+
+    :param server: Remote Omnigent server URL, e.g. ``"https://example.com"``,
+        or ``""`` for local mode.
+    :param auto_upgrade: Run the host with ``--auto-upgrade``.
+    :param shared: Run the host with ``--shared``.
+    :param workroot: Jail dir for a shared host's non-owner sessions.
+    :returns: Exit code for the service manager.
+    """
     from omnigent.cli import cli
 
-    server = "" if args.local else args.server
     host_args = ["host", "--server", server, "--non-interactive"]
-    if args.auto_upgrade:
+    if auto_upgrade:
         host_args.append("--auto-upgrade")
-    if args.shared:
+    if shared:
         host_args.append("--shared")
-        if args.workroot:
-            host_args.extend(["--workroot", args.workroot])
+        if workroot:
+            host_args.extend(["--workroot", workroot])
     try:
+        if server:
+            _wait_while_workspace_is_served(server)
         cli.main(
             args=host_args,
             prog_name="omnigent",
@@ -55,6 +79,29 @@ def main() -> int:
         # stopped instead of entering a supervisor restart loop.
         return 0 if code == HOST_FATAL_EXIT_CODE else code
     return 0
+
+
+def main() -> int:
+    """Parse the service mode and run the host."""
+    parser = argparse.ArgumentParser(description="Omnigent host service")
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--server", help="Remote Omnigent server URL.")
+    mode.add_argument("--local", action="store_true", help="Run a local Omnigent server.")
+    # The supervised host must express the same runtime as a hand-run `omnigent host`.
+    parser.add_argument(
+        "--auto-upgrade", action="store_true", help="Keep the host in sync with the server build."
+    )
+    parser.add_argument(
+        "--shared", action="store_true", help="Open this host to any authenticated user."
+    )
+    parser.add_argument("--workroot", default=None, help="Jail dir for a shared host's guests.")
+    args = parser.parse_args()
+    return run(
+        "" if args.local else args.server,
+        auto_upgrade=args.auto_upgrade,
+        shared=args.shared,
+        workroot=args.workroot,
+    )
 
 
 if __name__ == "__main__":

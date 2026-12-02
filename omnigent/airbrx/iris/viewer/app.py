@@ -20,7 +20,7 @@ import mimetypes
 import os
 import time
 from collections.abc import Iterable
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
@@ -63,7 +63,9 @@ def no_store(body: Any, status_code: int = 200) -> JSONResponse:
 
 def utc_date(epoch: object) -> str:
     try:
-        return datetime.fromtimestamp(float(epoch), timezone.utc).date().isoformat()
+        if not isinstance(epoch, (int, float, str)):
+            raise TypeError(f"not an epoch: {epoch!r}")
+        return datetime.fromtimestamp(float(epoch), UTC).date().isoformat()
     except (TypeError, ValueError, OverflowError, OSError):
         return "an unknown date"
 

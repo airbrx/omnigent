@@ -55,7 +55,7 @@ env:
 
 jobs:
   read-verdicts:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - name: Refuse to run off the trusted branch
