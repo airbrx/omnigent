@@ -164,10 +164,19 @@ always creates a new cluster), and delete it after:
 aws rds restore-db-cluster-from-snapshot --db-cluster-identifier omnigent-pg-syncdry \
   --snapshot-identifier omnigent-pg-pre-sync-2026-12-dryrun-$TS --engine aurora-postgresql \
   --db-subnet-group-name omnigent-pg-subnets --vpc-security-group-ids sg-09785e493a94bd66b \
+  --db-cluster-parameter-group-name omnigent-aurora-pg16 \
   --serverless-v2-scaling-configuration MinCapacity=0.5,MaxCapacity=2
 aws rds create-db-instance --db-instance-identifier omnigent-pg-syncdry-1 \
   --db-cluster-identifier omnigent-pg-syncdry --db-instance-class db.serverless --engine aurora-postgresql
 ```
+The parameter group matters: the database has the `pgaudit` extension, and
+without production's `shared_preload_libraries=pgaudit` every DDL statement
+fails with "pgaudit must be loaded via shared_preload_libraries".
+
+Run the migration with the URL in an environment variable, not as an argument
+to `omnigent debug db-upgrade`: on failure, the crash handler prints the whole
+command line, password included.
+
 Checked 2026-12-01: the box's `DATABASE_URL` goes through the stage gateway
 (`giddy-arrow-sprocket.stage-gateway.airbrx.ai`), so the boot-time migration does
 too. Re-check (redacted):
