@@ -19,8 +19,10 @@ vi.mock("@/hooks/useSandboxModelOptions", async (importOriginal) => ({
   })),
 }));
 
-vi.mock("@/hooks/useSidebarData", () => ({
+vi.mock("@/hooks/useSidebarData", async () => ({
   useLoadedConversations: () => ({ data: undefined, isLoading: false }),
+  useOptionalLoadedConversations: () => undefined,
+  ...(await import("@/test/loadedRowsMock")).loadedRowsSelectorMocks(() => undefined),
 }));
 
 vi.mock("@/hooks/useSkills", () => ({
@@ -44,7 +46,10 @@ import { readLastHostChoice, writeLastHostChoice } from "@/lib/hostPreferences";
 import { NewChatLandingScreen, resetLandingDraft } from "./NewChatDialog";
 
 let searchParams = new URLSearchParams();
+const replaceSearchParamsMock = vi.fn();
 vi.mock("@/lib/routing", () => ({
+  useLocation: () => ({ hash: "", state: null }),
+  useReplaceSearchParams: () => replaceSearchParamsMock,
   useNavigate: () => vi.fn(),
   useSearchParams: () => [searchParams, vi.fn()],
 }));
@@ -60,6 +65,7 @@ vi.mock("@/hooks/useHosts", () => ({
   useHostModelOptions: vi.fn(() => ({ data: [] })),
   useInstallHarness: vi.fn(() => ({ mutate: vi.fn(), isPending: false })),
   useInstallingHarnesses: vi.fn(() => new Set<string>()),
+  useWakeHost: vi.fn(() => ({ mutate: vi.fn(), isPending: false })),
 }));
 vi.mock("@/hooks/useAvailableAgents", () => ({ useAvailableAgents: vi.fn() }));
 vi.mock("@/hooks/useHostFilesystem", () => ({

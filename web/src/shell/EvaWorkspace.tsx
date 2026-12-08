@@ -211,14 +211,14 @@ export function EvaWorkspace() {
     return (
       <>
         {/* AppShell lays its ChatHeader over <main>: absolute, top-0, z-30,
-            transparent, h-14 (md:h-12). Over a framed page it takes every
+            transparent, h-[76px] (md:h-12). Over a framed page it takes every
             click in that band, which is where Eva's tab bar sits. The frame
             starts below it instead, as IrisWorkspace's does. Heights pinned in
             ChatHeader.test.tsx. */}
         <div
           aria-hidden="true"
           data-eva-header-clearance=""
-          className="h-14 shrink-0 bg-[#F0EFED] md:h-12 dark:bg-[#121212]"
+          className="h-[76px] shrink-0 bg-[#F0EFED] md:h-12 dark:bg-[#121212]"
         />
         <iframe
           ref={frame}

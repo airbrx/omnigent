@@ -35,7 +35,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from collections.abc import Callable, Iterable
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from http.client import HTTPMessage
 from pathlib import Path
 from typing import IO, Any
@@ -428,7 +428,7 @@ def _since(value: str) -> float:
         day = date.fromisoformat(value)
     except ValueError:
         raise argparse.ArgumentTypeError("--since takes a date, YYYY-MM-DD") from None
-    return datetime(day.year, day.month, day.day, tzinfo=timezone.utc).timestamp()
+    return datetime(day.year, day.month, day.day, tzinfo=UTC).timestamp()
 
 
 def parser() -> argparse.ArgumentParser:

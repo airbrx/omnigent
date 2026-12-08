@@ -63,7 +63,7 @@ def _run_server(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> tuple[Result
 
     captured: dict[str, Any] = {}
 
-    def _fake_server_run(self: Any) -> None:
+    def _fake_server_run(self: Any, **kwargs: Any) -> None:
         captured["uvicorn_called"] = True
 
     monkeypatch.setattr(uvicorn.server.Server, "run", _fake_server_run)

@@ -59,6 +59,13 @@ def _parse_crdb_server_version(raw: str) -> Version:
             f"CockroachDB {version} is unsupported. Omnigent requires "
             f"CockroachDB {CRDB_MINIMUM_VERSION} or newer."
         )
+    # Remove support for pre-v25.2 releases in Omnigent v0.24.0.
+    if version < Version("25.2"):
+        _logger.warning(
+            "CockroachDB %s support is deprecated and will be removed in "
+            "Omnigent v0.24.0. Upgrade to CockroachDB v25.2.10 or newer.",
+            version,
+        )
     if version not in CRDB_TESTED_VERSIONS:
         _logger.warning(
             "CockroachDB %s is newer than the minimum but outside Omnigent's "
@@ -120,7 +127,8 @@ def _crdb_revision_is_supported(db_uri: str, current: str, head: str) -> bool:
 
     script = ScriptDirectory.from_config(_build_alembic_config(db_uri))
     revisions = script.iterate_revisions(head, CRDB_BASELINE_REVISION)
-    return current in {revision.revision for revision in revisions} | {CRDB_BASELINE_REVISION}
+    supported = {revision.revision for revision in revisions} | {CRDB_BASELINE_REVISION}
+    return all(branch in supported for branch in current.split(","))
 
 
 def _start_or_resume_crdb_bootstrap(

@@ -44,6 +44,7 @@ list_visible_hosts|omnigent/stores/host_store.py
 workroot: str | None = None|omnigent/host/service.py
 auto_upgrade: bool|omnigent/host/service.py
 "--shared"|omnigent/host/service.py
+"--workroot"|omnigent/host/service_entry.py
 
 # OIDC admin claim
 sync_admin_claim|omnigent/server/routes/auth.py
@@ -54,10 +55,16 @@ declared_env_expansion|omnigent/spec/__init__.py
 ENV_EXPANSION_RUNNER|omnigent/spec/parser.py
 env_expansion|omnigent/spec/types.py
 
-# claude-native /clear + relaunch fixes (upstream still has the old bridge-id override)
+# claude-native active-session guard tolerates a conv_ prefix (the /clear relaunch
+# bridge-dir fix was superseded by upstream's rebind_bridge, adopted 2026-12)
 removeprefix("conv_")|omnigent/inner/claude_native_executor.py
-honour the existing bridge_id label|omnigent/runner/native/orchestration.py
-!cleared_bridge_id|omnigent/runner/native/orchestration.py
+
+# Iris/Eva/Tally runtime: tool dispatch, strict MCP config, no Skill tool
+invoke_iris|omnigent/runner/tool_dispatch.py
+strict_mcp_config|omnigent/inner/claude_sdk_harness.py
+is_iris|omnigent/inner/claude_sdk_harness.py
+is_eva|omnigent/inner/claude_sdk_harness.py
+is_tally|omnigent/inner/claude_sdk_harness.py
 
 # Packaging the deploy depends on
 iris = []|pyproject.toml
@@ -71,3 +78,23 @@ omnigent.airbrx.tally|pyproject.toml
 !def install_service|omnigent/
 !def uninstall_service|omnigent/
 !@host.command("install")|omnigent/
+
+# Web: wake-host picker, admin Sessions/Hosts pages, members usage rollup
+useWakeHost|web/src/hooks/useHosts.ts
+useWakeHost|web/src/shell/NewChatDialog.tsx
+SessionsPage|web/src/pages/SettingsPage.tsx
+HostsPage|web/src/pages/SettingsPage.tsx
+id: "sessions"|web/src/shell/settingsNav.tsx
+listAllUsers|web/src/pages/MembersPage.tsx
+formatUsd(a.cost_usd)|web/src/pages/MembersPage.tsx
+_augment_user_path|omnigent/host/connect.py
+# Dropped by the 2026-10 merge, restored in 2026-12: agent drawer mount + landing hand-off
+<ShellAgentDrawer|web/src/shell/AppShell.tsx
+onBrowseAgents={handleBrowseAgents}|web/src/shell/AppShell.tsx
+searchParams.get("agent")|web/src/shell/NewChatDialog.tsx
+# ...server-side env_expansion (operator agents with per-host secrets)
+server_side=True|omnigent/runtime/agent_cache.py
+# ...Iris binding reference forwarded to host runners
+"OMNIGENT_IRIS_CONFIG"|omnigent/host/connect.py
+# ...omnigent server reads its DB URI from the environment (keeps the password out of ps)
+envvar="OMNIGENT_DATABASE_URI"|omnigent/cli.py

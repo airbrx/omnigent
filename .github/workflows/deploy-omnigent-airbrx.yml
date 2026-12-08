@@ -77,7 +77,7 @@ jobs:
   # shards gate the deploy exactly as before. The run summary says which way
   # it went and why. Runbook: deploy/omnigent-ec2/native/README.md, "CI/CD".
   plan:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
       contents: read
@@ -174,7 +174,7 @@ jobs:
 
   test:
     needs: plan
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     strategy:
       fail-fast: false
@@ -184,6 +184,8 @@ jobs:
 
       - name: Install uv
         uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.13.4"
 
       - name: Sync the environment
         # `--extra iris` mirrors what the box installs, so the gate exercises
@@ -218,7 +220,7 @@ jobs:
     # integration shard is off it is absent from the matrix rather than
     # skipped, so `test` succeeds on the three shards that did run.
     needs: [plan, test]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
@@ -266,6 +268,9 @@ jobs:
           #
           # Cheap to make impossible: normalize ownership before syncing.
           chown -R ubuntu:ubuntu /opt/omnigent/.venv
+          # uv.toml requires uv >= 0.13.4 (drops a compromised root CA); bring an
+          # older box uv up to it, never downgrading a newer one.
+          sudo -u ubuntu /home/ubuntu/.local/bin/uv --version | grep -qE ' (0\.13\.([4-9]|[1-9][0-9])|0\.(1[4-9]|[2-9][0-9])\.|[1-9][0-9]*\.)' || sudo -u ubuntu env HOME=/home/ubuntu /home/ubuntu/.local/bin/uv self update 0.13.4
           # Sync the venv to the pushed lockfile (new upstream deps must land
           # before restart — boot imports them). uv sync prunes psycopg (it's
           # outside the lockfile), so reinstall it in the same breath.
