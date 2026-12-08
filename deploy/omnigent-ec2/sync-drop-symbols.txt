@@ -88,3 +88,13 @@ id: "sessions"|web/src/shell/settingsNav.tsx
 listAllUsers|web/src/pages/MembersPage.tsx
 formatUsd(a.cost_usd)|web/src/pages/MembersPage.tsx
 _augment_user_path|omnigent/host/connect.py
+# Dropped by the 2026-10 merge, restored in 2026-12: agent drawer mount + landing hand-off
+<ShellAgentDrawer|web/src/shell/AppShell.tsx
+onBrowseAgents={handleBrowseAgents}|web/src/shell/AppShell.tsx
+searchParams.get("agent")|web/src/shell/NewChatDialog.tsx
+# ...server-side env_expansion (operator agents with per-host secrets)
+server_side=True|omnigent/runtime/agent_cache.py
+# ...Iris binding reference forwarded to host runners
+"OMNIGENT_IRIS_CONFIG"|omnigent/host/connect.py
+# ...omnigent server reads its DB URI from the environment (keeps the password out of ps)
+envvar="OMNIGENT_DATABASE_URI"|omnigent/cli.py

@@ -353,6 +353,10 @@ export default defineConfig(({ command, mode }) => ({
     // vitest's default glob descends into the nested electron package and
     // tries to run its node:test files (which aren't vitest suites).
     include: ["src/**/*.{test,spec}.?(c|m)[jt]s?(x)"],
+    // Vitest defaults to one worker per core; each jsdom worker takes ~250 MB, so
+    // two concurrent runs on a dev box saturate CPU and push the desktop into swap.
+    // Cap it here; pass --maxWorkers on the CLI to override (e.g. on a big CI runner).
+    maxWorkers: 4,
     coverage: {
       provider: "v8",
       // With `include` set, vitest counts every matching source file (untested

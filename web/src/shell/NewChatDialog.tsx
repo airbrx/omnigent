@@ -3419,6 +3419,19 @@ function NewChatLandingContent({
     setPrefill(initialPrefillState(projectParam));
   }, [projectParam, prefill.project, prefillConfigSig]);
 
+  // The shell's agent drawer hands a pick over as `?agent=<id>`: "/" -> "/"
+  // doesn't remount this screen, so the change re-runs this effect instead. It
+  // runs after the draft restore, so the pick wins; then the param is stripped.
+  const agentParam = searchParams.get("agent") ?? "";
+  useEffect(() => {
+    if (agentParam === "") return;
+    setPickedAgentId(agentParam);
+    setPickedHarness(readLastHarness(agentParam));
+    const next = new URLSearchParams(searchParams);
+    next.delete("agent");
+    replaceSearchParams(next);
+  }, [agentParam, searchParams, replaceSearchParams]);
+
   // Record the config the machine settled from, once it's loaded and the
   // machine is done, so the reseed effect above can spot a later change to it
   // (the reseed on a project switch runs before the config has loaded, leaving

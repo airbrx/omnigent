@@ -4717,8 +4717,12 @@ def _bind_server_listener(host: str, port: int) -> Iterator[socket.socket]:
 @click.option(
     "--database-uri",
     default=None,
-    help="Database URI for stores.  [default: sqlite at <data-dir>/chat.db, "
-    "machine-global so `server` and `run` share one admin]",
+    # An env binding keeps the URI (and its password) off the command line,
+    # where any user on the host can read it with `ps`. The flag still wins.
+    envvar="OMNIGENT_DATABASE_URI",
+    help="Database URI for stores; also read from OMNIGENT_DATABASE_URI, which the "
+    "flag overrides.  [default: sqlite at <data-dir>/chat.db, machine-global so "
+    "`server` and `run` share one admin]",
 )
 @click.option(
     "--conversation-database-uri",
@@ -11800,9 +11804,7 @@ def host_service_entry(
         raise click.UsageError("Pass exactly one of --server or --local.")
     from omnigent.host.service_entry import run
 
-    raise SystemExit(
-        run(server or "", auto_upgrade=auto_upgrade, shared=shared, workroot=workroot)
-    )
+    raise SystemExit(run(server or "", **_host_runtime_kwargs(auto_upgrade, shared, workroot)))
 
 
 @host.command("status")

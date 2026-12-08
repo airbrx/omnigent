@@ -1448,6 +1448,9 @@ function LandingNavigationProbe() {
       <button type="button" onClick={() => navigate("?debug=1")}>
         Change unrelated query
       </button>
+      <button type="button" onClick={() => navigate("/?agent=a2")}>
+        Hand off agent a2
+      </button>
       <button type="button" onClick={() => navigate("?prompt=Another+request")}>
         Open another prompt link
       </button>
@@ -14246,5 +14249,42 @@ describe("New Chat composer engine", () => {
     expect(screen.getByTestId("new-chat-landing-input").tagName).toBe("TEXTAREA");
     expect(document.querySelector('[data-composer-engine="codemirror"]')).toBeNull();
     expect(codeMirrorComposerLoad().status).toBe("idle");
+  });
+});
+
+// The shell's agent drawer hands its pick over as `/?agent=<id>`; "/" -> "/"
+// doesn't remount this screen, so only the param can change its agent.
+describe("agent drawer hand-off (?agent= param)", () => {
+  beforeEach(setupLandingMocks);
+  afterEach(() => {
+    cleanup();
+    localStorage.clear();
+  });
+
+  it("updates the picker when an agent is picked while already on the landing screen", () => {
+    renderLanding();
+    expect(screen.getByTestId("new-chat-landing-agent-select")).toHaveAccessibleName(
+      expect.stringContaining("Claude Code"),
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Hand off agent a2" }));
+
+    expect(screen.getByTestId("new-chat-landing-agent-select")).toHaveAccessibleName(
+      expect.stringContaining("Codex"),
+    );
+    expect(screen.getByTestId("landing-location")).not.toHaveTextContent("agent=");
+  });
+
+  it("wins over a parked landing draft and the persisted last-agent preference", () => {
+    renderLanding();
+    selectAgent("a2");
+    expect(localStorage.getItem(LAST_AGENT_KEY)).toBe("a2");
+    cleanup(); // no resetLandingDraft(): a2 rides into the parked draft on purpose
+
+    renderLanding({}, "/?agent=a1");
+
+    expect(screen.getByTestId("new-chat-landing-agent-select")).toHaveAccessibleName(
+      expect.stringContaining("Claude Code"),
+    );
   });
 });

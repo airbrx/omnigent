@@ -703,11 +703,14 @@ def _get_current_db_revision(engine: Engine) -> str | None:
     ``None`` means the database has no ``alembic_version`` table at
     all — i.e. nothing has ever been migrated against this database.
     A database that exists at some revision (even if not head) returns
-    that revision string.
+    that revision string. A database stopped partway between merged
+    branches holds one row per branch; those come back sorted and
+    comma-joined, which never equals a single head.
 
     :param engine: SQLAlchemy engine bound to the target database.
-    :returns: The current revision hash (e.g. ``"c9d3a1f2e4b5"``) or
-        ``None`` if the ``alembic_version`` table is absent.
+    :returns: The current revision hash (e.g. ``"c9d3a1f2e4b5"``),
+        comma-joined hashes for several branch rows, or ``None`` if
+        the ``alembic_version`` table is absent or empty.
     """
     from alembic.runtime.migration import MigrationContext
 
@@ -717,7 +720,8 @@ def _get_current_db_revision(engine: Engine) -> str | None:
             return None
         with engine.connect() as connection:
             ctx = MigrationContext.configure(connection)
-            return ctx.get_current_revision()
+            heads = ctx.get_current_heads()
+            return ",".join(sorted(heads)) if heads else None
 
 
 def _get_head_db_revision(db_uri: str) -> str:
@@ -760,7 +764,8 @@ def _verify_db_revision_is_supported(
 
     script = ScriptDirectory.from_config(_build_alembic_config(db_uri))
     try:
-        script.get_revision(current)
+        for revision in current.split(","):
+            script.get_revision(revision)
     except CommandError as exc:
         raise RuntimeError(
             "Omnigent database schema is newer than this version of Omnigent "

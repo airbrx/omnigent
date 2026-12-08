@@ -41,6 +41,31 @@ export const UNOWNED_CONTROLS: Readonly<Record<string, { count: number; reason: 
     count: 1,
     reason: "Skill content area's entry is picked at runtime, which the guard can't read.",
   },
+  // Admin cross-user tables: their catalogs are empty until they have searchable rows.
+  "src/pages/HostsPage.tsx › HostsPage › button": {
+    count: 4,
+    reason: "Admin hosts table's row actions; the section has no catalog entries yet.",
+  },
+  "src/pages/HostsPage.tsx › VersionDialog › Button": {
+    count: 1,
+    reason: "Admin hosts table's version dialog; the section has no catalog entries yet.",
+  },
+  "src/pages/HostsPage.tsx › VersionDialog › DialogContent": {
+    count: 1,
+    reason: "Admin hosts table's version dialog; the section has no catalog entries yet.",
+  },
+  "src/pages/MembersPage.tsx › MembersPage › Link": {
+    count: 2,
+    reason: "Usage rollup's links into a member's sessions and hosts, not named by a row.",
+  },
+  "src/pages/SessionsPage.tsx › FilterChip › button": {
+    count: 1,
+    reason: "Admin sessions table's filter chip; the section has no catalog entries yet.",
+  },
+  "src/pages/SessionsPage.tsx › SessionsPage › Input": {
+    count: 1,
+    reason: "Admin sessions table's filter box; the section has no catalog entries yet.",
+  },
   "src/pages/settings/SettingsHarnessesSection.tsx › CredentialCard › button": {
     count: 1,
     reason:

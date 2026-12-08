@@ -99,6 +99,7 @@ class AgentCache:
             expand_env=expand_env,
             enforce_handler_allowlist=_enforces_handler_allowlist(expand_env),
             prune_invalid_sub_agents=True,
+            server_side=True,
         )
 
     def _check_cached_handlers(self, spec: AgentSpec, *, expand_env: bool) -> None:
@@ -188,7 +189,9 @@ class AgentCache:
             if _published_location(workdir) != bundle_location:
                 return self._recover_disk_entry(agent_id, bundle_location, expand_env=expand_env)
             try:
-                spec = load_spec(workdir, expand_env=expand_env, prune_invalid_sub_agents=True)
+                spec = load_spec(
+                    workdir, expand_env=expand_env, prune_invalid_sub_agents=True, server_side=True
+                )
             except Exception:
                 return self._recover_disk_entry(agent_id, bundle_location, expand_env=expand_env)
             self._check_cached_handlers(spec, expand_env=expand_env)
@@ -213,7 +216,9 @@ class AgentCache:
             try:
                 if _published_location(workdir) != bundle_location:
                     raise LookupError("cached directory holds another bundle")
-                spec = load_spec(workdir, expand_env=expand_env, prune_invalid_sub_agents=True)
+                spec = load_spec(
+                    workdir, expand_env=expand_env, prune_invalid_sub_agents=True, server_side=True
+                )
             except Exception as exc:
                 _logger.warning(
                     "Rebuilding unreadable agent cache entry",

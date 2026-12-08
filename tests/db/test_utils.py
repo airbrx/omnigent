@@ -767,6 +767,27 @@ def test_initialize_or_verify_schema_auto_migrates_when_stale(
         engine.dispose()
 
 
+def test_initialize_or_verify_schema_migrates_a_db_stopped_between_merged_branches(
+    tmp_path: Path,
+) -> None:
+    """A migration that dies between merged branches leaves a row per branch; boot finishes it."""
+    db_path = tmp_path / "between-branches.db"
+    uri = _make_db_at_revision(db_path, "0d24f49ad180")
+    engine = create_engine(uri)
+    try:
+        config = _build_alembic_config(uri)
+        with engine.begin() as conn:
+            config.attributes["connection"] = conn
+            command.upgrade(config, "8e1a06fad781")
+        assert _get_current_db_revision(engine) == "0d24f49ad180,8e1a06fad781"
+
+        _initialize_or_verify_schema(engine, uri)
+
+        assert _get_current_db_revision(engine) == _get_head_db_revision(uri)
+    finally:
+        engine.dispose()
+
+
 def test_initialize_or_verify_schema_reports_manual_retry_when_auto_migration_fails(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,

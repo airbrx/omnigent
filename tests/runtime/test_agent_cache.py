@@ -93,6 +93,7 @@ def _pause_next_extraction(
         expand_env: bool = True,
         enforce_handler_allowlist: bool = False,
         prune_invalid_sub_agents: bool = False,
+        server_side: bool = False,
     ) -> AgentSpec:
         nonlocal extraction_paused
         with pause_lock:
@@ -111,6 +112,7 @@ def _pause_next_extraction(
             expand_env=expand_env,
             enforce_handler_allowlist=enforce_handler_allowlist,
             prune_invalid_sub_agents=prune_invalid_sub_agents,
+            server_side=server_side,
         )
 
     monkeypatch.setattr(agent_cache_module, "load_spec", gated_load_spec)

@@ -206,6 +206,7 @@ import {
   type TerminalFirstContextValue,
 } from "./TerminalFirstContext";
 import { AppShellWorkspacePanels } from "./AppShellWorkspacePanels";
+import { ShellAgentDrawer } from "./ShellAgentDrawer";
 import { PermissionsModal } from "@/components/PermissionsModal";
 import { AppShellOverlays } from "./AppShellOverlays";
 import { MarkAllReadPaletteCommand } from "./markAllReadPaletteCommand";
@@ -2384,6 +2385,13 @@ function AppShellImpl() {
   // Bound here where the palette's open-state lives.
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [sessionSearch, setSessionSearch] = useState(false);
+  // The sidebar's agent roster; it yields to the palette, which paints below its scrim.
+  const [agentDrawerOpen, setAgentDrawerOpen] = useState(false);
+  const handleBrowseAgents = useCallback(() => setAgentDrawerOpen(true), []);
+  const handleCloseAgents = useCallback(() => setAgentDrawerOpen(false), []);
+  useEffect(() => {
+    if (commandPaletteOpen) setAgentDrawerOpen(false);
+  }, [commandPaletteOpen]);
   // The palette replaces the theme and feature-flag pickers rather than stacking on them.
   useEffect(() => {
     if (commandPaletteOpen) {
@@ -3658,7 +3666,9 @@ function AppShellImpl() {
               dragProgress={sidebarDragProgress}
               onClose={handleSidebarClose}
               onOpenSearch={handleOpenSearch}
+              onBrowseAgents={handleBrowseAgents}
             />
+            <ShellAgentDrawer open={agentDrawerOpen} onClose={handleCloseAgents} />
 
             {/* Content region (everything right of the sidebar): a relative
           flex row holding the chat+workspace group and the push panels

@@ -139,6 +139,8 @@ const SHARING_BODY = {
 
 const ROUTES: readonly SettingsRoute[] = [
   { url: "/v1/me", body: { user_id: "alice", is_admin: true } },
+  // The Members page joins each row's usage rollup from the admin user list.
+  { url: "/v1/admin/users", body: { users: [], hidden: 0 } },
   {
     url: "/v1/agents",
     body: { object: "list", data: [{ ...MANAGED_AGENT }], has_more: false, last_id: null },
@@ -1370,6 +1372,8 @@ const LEFT_OUT_SECTIONS: Partial<Record<SettingsSectionId, string>> = {
     'The mode row\'s visible label is "Import", not its catalog name "What to import", and the run button shares "Import".',
   cli: "Its row needs the desktop shell's CLI bridge.",
   updates: "Its rows need the desktop shell's update bridge.",
+  sessions: "An admin cross-user table with nothing searchable on it yet.",
+  hosts: "An admin cross-user table with nothing searchable on it yet.",
 };
 /**
  * The fix dialog's parts, and the buttons that open it on the harness rows, aren't checked for
